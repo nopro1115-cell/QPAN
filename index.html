@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra nhanh GDQP&amp;AN Khối 10</title>
+  <!-- Load Google Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Design Tokens */
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #082f49;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background-color: rgba(30, 41, 59, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-title p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .score-badge {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 7px 14px;
+      border-radius: 10px;
+    }
+
+    .count-badge {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .btn-reset {
+      background-color: var(--accent);
+      color: var(--accent-dark);
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .header-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background-color: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background-color: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .jump-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jump-input {
+      width: 110px;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .jump-input:focus {
+      border-color: var(--accent);
+    }
+
+    .jump-btn {
+      background-color: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .jump-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Main responsive layout: Quiz + Navigator */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 290px;
+      }
+      .navigator-panel {
+        position: sticky;
+        top: 175px;
+      }
+    }
+
+    .navigator-panel {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .navigator-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .navigator-header h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    @media (min-width: 960px) {
+      .nav-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+
+    .nav-item {
+      background-color: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .nav-item.is-correct {
+      background-color: var(--ok-bg);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .nav-item.is-wrong {
+      background-color: var(--bad-bg);
+      border-color: var(--bad);
+      color: #fca5a5;
+    }
+
+    .nav-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Question Cards */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      scroll-margin-top: 185px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .q-card.highlight {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .q-card.hidden {
+      display: none;
+    }
+
+    .q-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .opts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 640px) {
+      .opts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      background-color: var(--bg);
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: rgba(56, 189, 248, 0.08);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .opt-btn.correct {
+      background-color: var(--ok-bg);
+      border-color: var(--ok);
+      color: #dcfce7;
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background-color: var(--bad-bg);
+      border-color: var(--bad);
+      color: #fee2e2;
+      font-weight: 600;
+    }
+
+    .opt-key {
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct .opt-key {
+      color: var(--ok);
+    }
+
+    .opt-btn.wrong .opt-key {
+      color: var(--bad);
+    }
+
+    .explanation {
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      background-color: rgba(15, 23, 42, 0.72);
+      border-left: 3px solid var(--accent);
+      font-size: 0.87rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .explanation.is-correct {
+      border-left-color: var(--ok);
+      color: #bbf7d0;
+    }
+
+    .explanation.is-wrong {
+      border-left-color: var(--bad);
+      color: #fecaca;
+    }
+
+    .empty-state {
+      background-color: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      display: none;
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    /* Completion Banner */
+    .summary {
+      margin-top: 20px;
+      background-color: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: none;
+    }
+
+    .summary.show {
+      display: block;
+    }
+
+    .summary h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+
+    .summary p {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    /* Floating Scroll-to-Top Button */
+    .scroll-top {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background-color: var(--accent);
+      color: var(--accent-dark);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scroll-top.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sticky Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="header-title">
+          <h1>Kiểm tra GDQP&amp;AN Khối 10 (Đầy đủ 100 câu)</h1>
+          <p>Bấm chọn trực tiếp A/B/C/D để chấm điểm ngay và xem giải thích</p>
+        </div>
+        <div class="header-stats">
+          <div class="score-badge" id="score-display">Điểm: 0 / 100</div>
+          <div class="count-badge" id="done-display">Đã làm: 0 / 100</div>
+          <button type="button" class="btn-reset" id="reset-btn">Làm lại</button>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="filter-group" role="group" aria-label="Bộ lọc câu hỏi">
+          <button type="button" class="filter-btn active" data-filter="all">Tất cả (100)</button>
+          <button type="button" class="filter-btn" data-filter="unanswered">Chưa làm (<span id="count-unanswered">100</span>)</button>
+          <button type="button" class="filter-btn" data-filter="wrong">Làm sai (<span id="count-wrong">0</span>)</button>
+        </div>
+        <form class="jump-form" id="jump-form">
+          <input type="number" min="1" max="100" id="jump-input" class="jump-input" placeholder="Câu 1–100" aria-label="Tìm nhanh số câu" />
+          <button type="submit" class="jump-btn">Tới câu</button>
+        </form>
+      </div>
+
+      <div class="progress-wrap" aria-label="Tiến độ hoàn thành">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="layout">
+      <div>
+        <main class="quiz-list" id="quiz-container"></main>
+        <div class="empty-state" id="empty-state">Không có câu hỏi nào trong bộ lọc này.</div>
+        <section class="summary" id="summary-box">
+          <h2>Hoàn thành toàn bộ 100 câu!</h2>
+          <p id="summary-text"></p>
+        </section>
+      </div>
+
+      <!-- Navigator 1-100 -->
+      <aside class="navigator-panel" aria-label="Bảng chọn nhanh câu hỏi 1 đến 100">
+        <div class="navigator-header">
+          <h2>Bảng câu hỏi (1–100)</h2>
+        </div>
+        <div class="nav-grid" id="nav-grid"></div>
+        <div class="nav-legend">
+          <span><i class="legend-dot" style="background:#334155"></i>Chưa làm</span>
+          <span><i class="legend-dot" style="background:#22c55e"></i>Đúng</span>
+          <span><i class="legend-dot" style="background:#ef4444"></i>Sai</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <button type="button" class="scroll-top" id="scroll-top-btn" title="Cuộn lên đầu trang" aria-label="Cuộn lên đầu trang">↑</button>
+
+  <script>
+    // Toàn bộ 100 câu hỏi từ file Ôn tập môn GDQP KHỐI 10.docx (ans: 0=A, 1=B, 2=C, 3=D)
+    const QUIZ_DATA = [
+      { q: "Câu 1. Đội Việt Nam Tuyên truyền Giải phóng quân được thành lập ngày tháng năm nào?", opts: ["22/12/1944", "22/12/1945", "21/12/1944", "22/11/1944"], ans: 0, note: "Thành lập ngày 22/12/1944 tại Cao Bằng." },
+      { q: "Câu 2. Đội Việt Nam Tuyên truyền Giải phóng quân được thành lập theo chỉ thị của ai?", opts: ["Chủ tịch Hồ Chí Minh", "Đại tướng Võ Nguyên Giáp", "Đồng chí Hoàng Sâm", "Đồng chí Lê Quảng Ba"], ans: 0, note: "Thành lập theo chỉ thị của Chủ tịch Hồ Chí Minh." },
+      { q: "Câu 3. Khi thành lập, Đội Việt Nam Tuyên truyền Giải phóng quân có bao nhiêu chiến sĩ?", opts: ["31", "44", "30", "34"], ans: 3, note: "Gồm 34 chiến sĩ." },
+      { q: "Câu 4. Đội Việt Nam Tuyên truyền Giải phóng quân khi mới thành lập có bao nhiêu tiểu đội?", opts: ["6", "4", "5", "3"], ans: 3, note: "Biên chế thành 3 tiểu đội." },
+      { q: "Câu 5. Đội Việt Nam Tuyên truyền Giải phóng quân do ai trực tiếp chỉ huy?", opts: ["Đại tướng Võ Nguyên Giáp", "Chủ tịch Hồ Chí Minh", "Đồng chí Lê Quảng Ba", "Đồng chí Hoàng Sâm"], ans: 0, note: "Đồng chí Võ Nguyên Giáp trực tiếp chỉ huy." },
+      { q: "Câu 6. Nghệ thuật quân sự của quân đội ta trong những năm đầu cách mạng chủ yếu là gì?", opts: ["Vận dụng lối đánh du kích, bí mật, nhanh chóng, di chuyển linh hoạt.", "Vận dụng lối đánh nhanh, thắng nhanh.", "Vận dụng lối đánh chắc, thắng chắc.", "Vận dụng lối đánh du kích, quy mô cấp tiểu đội, trung đội, đại đội."], ans: 0, note: "Lối đánh du kích, bí mật, nhanh chóng, di chuyển linh hoạt." },
+      { q: "Câu 7. Hội nghị quân sự Bắc Kì của Đảng đã quyết định hợp nhất các tổ chức vũ trang trong nước thành Việt Nam Giải phóng quân vào thời gian nào?", opts: ["Tháng 5/1945", "Tháng 5/1947", "Tháng 4/1945", "Tháng 4/1946"], ans: 2, note: "Quyết định tại Hội nghị quân sự Bắc Kì tháng 4/1945." },
+      { q: "Câu 8. Trong kháng chiến chống thực dân Pháp (9/1945 – 1954), quân đội ta mang tên Vệ quốc đoàn trong khoảng thời gian nào?", opts: ["Từ năm 1950 đến nay", "Từ tháng 11/1945 đến tháng 5/1946", "Từ tháng 11/1945 đến tháng 11/1946", "Từ tháng 5/1946 đến năm 1950"], ans: 1, note: "Vệ quốc đoàn: từ tháng 11/1945 đến tháng 5/1946." },
+      { q: "Câu 9. Trong kháng chiến chống thực dân Pháp (9/1945 – 1954), quân đội ta mang tên Quân đội quốc gia Việt Nam trong khoảng thời gian nào?", opts: ["Từ năm 1950 đến nay", "Từ tháng 11/1945 đến tháng 11/1946", "Từ tháng 5/1946 đến năm 1950", "Từ tháng 11/1945 đến tháng 5/1946"], ans: 2, note: "Quân đội quốc gia Việt Nam: từ tháng 5/1946 đến năm 1950." },
+      { q: "Câu 10. Trong kháng chiến chống thực dân Pháp (9/1945 – 1954), quân đội ta mang tên Quân đội nhân dân Việt Nam trong khoảng thời gian nào?", opts: ["Từ tháng 5/1946 đến năm 1950", "Từ năm 1950 đến nay", "Từ tháng 11/1945 đến tháng 5/1946", "Từ tháng 11/1945 đến tháng 11/1946"], ans: 1, note: "Tên gọi Quân đội nhân dân Việt Nam dùng từ năm 1950 đến nay." },
+      { q: "Câu 11. Quân đội ta cùng toàn thể dân tộc góp phần làm nên chiến thắng trong chiến dịch Điện Biên Phủ lừng lẫy năm châu, chấn động địa cầu vào ngày, tháng, năm nào?", opts: ["07/5/1964", "22/12/1945", "07/5/1944", "07/5/1954"], ans: 3, note: "Chiến thắng Điện Biên Phủ ngày 07/5/1954." },
+      { q: "Câu 12. Trong kháng chiến chống Mỹ cứu nước (1954 - 1975), quân đội ta góp phần quan trọng cùng toàn thể dân tộc làm nên chiến thắng trong Chiến dịch nào?", opts: ["Điện Biên Phủ lừng lẫy năm châu", "Việt Bắc Thu - Đông năm 1947", "Hồ Chí Minh lịch sử", "Biên giới Thu - Đông 1950"], ans: 2, note: "Chiến dịch Hồ Chí Minh lịch sử (1975)." },
+      { q: "Câu 13. Sau khi đất nước thống nhất, quân đội nhân dân Việt Nam được xây dựng theo hướng nào?", opts: ["Cách mạng, tinh nhuệ, từng bước hiện đại", "Cách mạng, chính quy, tinh nhuệ, nhanh chóng hiện đại", "Cách mạng, chính quy, tinh nhuệ", "Cách mạng, chính quy, tinh nhuệ, từng bước hiện đại"], ans: 3, note: "Cách mạng, chính quy, tinh nhuệ, từng bước hiện đại." },
+      { q: "Câu 14. Quân đội ta mang bản chất của giai cấp nào?", opts: ["Mang bản chất của giai cấp công nhân; tính nhân dân và dân tộc sâu sắc", "Mang bản chất của giai cấp Tiểu tư sản; tính nhân dân và dân tộc sâu sắc", "Mang bản chất của giai cấp nông dân; tính nhân dân và dân tộc sâu sắc", "Mang bản chất của giai cấp Tư sản; tính nhân dân và dân tộc sâu sắc"], ans: 0, note: "Mang bản chất giai cấp công nhân, tính nhân dân và dân tộc sâu sắc." },
+      { q: "Câu 15. Quân đội ta đặt dưới sự lãnh đạo tuyệt đối và trực tiếp về mọi mặt của tổ chức nào?", opts: ["Ủy ban Trung ương mặt trận tổ quốc Việt Nam", "Chính phủ nước cộng hòa xã hội chủ nghĩa Việt Nam", "Đảng Cộng sản Việt Nam", "Quốc hội nước cộng hòa xã hội chủ nghĩa Việt Nam"], ans: 2, note: "Đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng Cộng sản Việt Nam." },
+      { q: "Câu 16. Một trong những bản chất của quân đội ta đó là?", opts: ["Luôn trung thành với Đảng, Tổ quốc, nhân dân và chế độ xã hội chủ nghĩa", "Luôn trung thành với Tổ quốc, nhân dân và chế độ xã hội chủ nghĩa", "Luôn trung thành với Đảng, Tổ quốc, nhân dân", "Luôn trung thành với Đảng, Tổ quốc và chế độ xã hội chủ nghĩa"], ans: 0, note: "Trung thành với Đảng, Tổ quốc, nhân dân và chế độ XHCN." },
+      { q: "Câu 17. Quân đội nhân dân Việt Nam có bao nhiêu truyền thống?", opts: ["4", "7", "5", "3"], ans: 2, note: "5 truyền thống cơ bản của QĐNDVN." },
+      { q: "Câu 18. Công an nhân dân được thành lập vào ngày tháng năm nào?", opts: ["19/8/1945", "07/5/1944", "07/5/1954", "07/5/1964"], ans: 0, note: "Ngày truyền thống CAND: 19/8/1945." },
+      { q: "Câu 19. Trong kháng chiến chống thực dân Pháp (9/1945 – 1954), Công an nhân dân bảo vệ an ninh, an toàn cho chính quyền cách mạng, nhân dân, các lực lượng tham gia chiến đấu cùng với các lực lượng khác và nhân dân cả nước làm nên chiến thắng trong Chiến dịch nào?", opts: ["Việt Bắc Thu - Đông năm 1947", "Điện Biên Phủ lịch sử", "Biên giới Thu - Đông 1950", "Tây Bắc năm 1952"], ans: 1, note: "Chiến dịch Điện Biên Phủ lịch sử (1954)." },
+      { q: "Câu 20. Trong kháng chiến chống Mỹ cứu nước (1954 - 1975), trong giai đoạn nào Công an nhân dân Việt Nam cùng cả nước dốc sức giải phóng miền Nam, thống nhất đất nước?", opts: ["Từ năm 1973 – 1974", "Từ năm 1968 – 1975", "Từ năm 1973 – 1975", "Từ năm 1972 – 1975"], ans: 2, note: "Giai đoạn 1973 – 1975." },
+      { q: "Câu 21. Công an nhân dân Việt Nam mang bản chất của giai cấp nào?", opts: ["Mang bản chất của giai cấp công nhân; tính nhân dân và dân tộc sâu sắc.", "Mang bản chất của giai cấp Tiểu tư sản; tính nhân dân và dân tộc sâu sắc.", "Mang bản chất của giai cấp nông dân; tính nhân dân và dân tộc sâu sắc.", "Mang bản chất của giai cấp Tư sản; tính nhân dân và dân tộc sâu sắc."], ans: 0, note: "Bản chất giai cấp công nhân; tính nhân dân và dân tộc sâu sắc." },
+      { q: "Câu 22. Công an nhân dân Việt Nam đặt dưới sự lãnh đạo tuyệt đối và trực tiếp về mọi mặt của tổ chức nào?", opts: ["Chính phủ nước cộng hòa xã hội chủ nghĩa Việt Nam", "Đảng Cộng sản Việt Nam", "Ủy ban Trung ương mặt trận tổ quốc Việt Nam", "Quốc hội nước cộng hòa xã hội chủ nghĩa Việt Nam"], ans: 1, note: "Đảng Cộng sản Việt Nam." },
+      { q: "Câu 23. Một trong những bản chất của Công an nhân dân Việt Nam đó là?", opts: ["Luôn trung thành với Tổ quốc, nhân dân và chế độ xã hội chủ nghĩa", "Luôn trung thành với Đảng, Tổ quốc, nhân dân", "Luôn trung thành với Đảng, Tổ quốc và chế độ xã hội chủ nghĩa", "Luôn trung thành với Đảng, Tổ quốc, nhân dân và chế độ xã hội chủ nghĩa"], ans: 3, note: "Trung thành với Đảng, Tổ quốc, nhân dân và chế độ XHCN." },
+      { q: "Câu 24. Đảng Cộng sản Đông Dương đã thông qua “Nghị quyết về Đội tự vệ” vào ngày tháng năm nào?", opts: ["28/4/1935", "28/3/1936", "28/3/1935", "27/3/1935"], ans: 2, note: "Ngày 28/3/1935." },
+      { q: "Câu 25. Ngày truyền thống của lực lượng Dân quân tự vệ là ngày nào?", opts: ["28/3/1935", "28/4/1935", "28/3/1936", "27/3/1935"], ans: 0, note: "Ngày truyền thống DQTV: 28/3/1935." },
+      { q: "Câu 26. Lực lượng Dân quân tự vệ phát triển đến vài chục nghìn người, cùng toàn dân giành thắng lợi trong cuộc Tổng khởi nghĩa và giành chính quyền vào thời điểm nào?", opts: ["Tháng 4/1946", "Tháng 8/1945", "Tháng 5/1947", "Tháng 5/1945"], ans: 1, note: "Tổng khởi nghĩa Cách mạng tháng Tám năm 1945." },
+      { q: "Câu 27. Truyền thống của lực lượng Dân quân tự vệ là?", opts: ["Hết lòng trung thành với nhân dân, với sự nghiệp cách mạng của Đảng", "Hết lòng trung thành với Tổ quốc, với sự nghiệp cách mạng của Đảng", "Hết lòng trung thành với Tổ quốc, với nhân dân", "Hết lòng trung thành với Tổ quốc, với nhân dân, với sự nghiệp cách mạng của Đảng"], ans: 3, note: "Đủ 3 yếu tố: Tổ quốc, nhân dân, sự nghiệp cách mạng của Đảng." },
+      { q: "Câu 28. Lực lượng vũ trang nhân dân Việt Nam gồm có?", opts: ["Quân đội nhân dân, Công an nhân dân, Dân quân tự vệ, Cảnh sát biển Việt Nam", "Quân đội nhân dân, Công an nhân dân, Dân quân tự vệ, Hải quan Việt Nam", "Quân đội nhân dân, Công an nhân dân, Dân quân tự vệ, Kiểm ngư Việt Nam", "Quân đội nhân dân, Công an nhân dân và Dân quân tự vệ"], ans: 3, note: "Gồm 3 lực lượng: QĐND, CAND và DQTV." },
+      { q: "Câu 29. Luật Giáo dục quốc phòng và an ninh năm 2013 bao gồm có mấy Chương, mấy Điều?", opts: ["7 Chương, 47 Điều", "8 Chương, 47 Điều", "8 Chương, 48 Điều", "7 Chương, 49 Điều"], ans: 1, note: "8 Chương, 47 Điều (trùng nội dung Câu 74)." },
+      { q: "Câu 30. Luật nào dưới đây quy định nguyên tắc, chính sách, nội dung cơ bản, hình thức giáo dục quốc phòng và an ninh; nhiệm vụ, quyền hạn của cơ quan, tổ chức, quyền và trách nhiệm của công dân về giáo dục quốc phòng và an ninh?", opts: ["Luật Sĩ quan Quân đội nhân dân Việt Nam", "Luật An ninh quốc gia", "Luật Giáo dục quốc phòng và an ninh", "Luật Nghĩa vụ quân sự"], ans: 2, note: "Luật Giáo dục quốc phòng và an ninh." },
+      { q: "Câu 31. Mục tiêu giáo dục quốc phòng và an ninh... Nội dung này thuộc điều mấy trong Luật Giáo dục quốc phòng và an ninh năm 2013?", opts: ["Điều 7", "Điều 8", "Điều 5", "Điều 4"], ans: 3, note: "Điều 4: Mục tiêu giáo dục quốc phòng và an ninh." },
+      { q: "Câu 32. Giáo dục quốc phòng và an ninh trong trường trung học phổ thông, trung cấp chuyên nghiệp, trung cấp nghề là môn học?", opts: ["Lồng ghép", "Tự chọn", "Chính khóa", "Hướng nghiệp, dạy nghề"], ans: 2, note: "Là môn học chính khóa." },
+      { q: "Câu 33. Công dân có quyền và trách nhiệm học tập, nghiên cứu để nắm vững kiến thức quốc phòng và an ninh. Nội dung này thuộc điều mấy trong Luật Giáo dục quốc phòng và an ninh năm 2013?", opts: ["Điều 4", "Điều 7", "Điều 5", "Điều 8"], ans: 1, note: "Điều 7: Quyền và trách nhiệm của công dân." },
+      { q: "Câu 34. Giáo dục quốc phòng và an ninh trong trường THPT, TCCN, trung cấp nghề là môn học chính khóa... Nội dung này thuộc điều mấy trong Luật Giáo dục quốc phòng và an ninh năm 2013?", opts: ["Điều 11", "Điều 4", "Điều 7", "Điều 8"], ans: 0, note: "Điều 11 Luật GDQP&AN 2013." },
+      { q: "Câu 35. Luật Sĩ quan Quân đội nhân dân Việt Nam năm 1999, được sửa đổi, bổ sung một số điều năm 2008 và năm 2014 bao gồm mấy chương, mấy Điều?", opts: ["7 Chương, 52 Điều", "7 Chương, 51 Điều", "8 Chương, 51 Điều", "8 Chương, 52 Điều"], ans: 1, note: "7 Chương, 51 Điều (theo đề ôn)." },
+      { q: "Câu 36. Môn học Giáo dục Quốc phòng an ninh không phải là môn học chính khóa đối với đối tượng nào dưới đây?", opts: ["Học sinh cấp trung học phổ thông.", "Học sinh ở các trường trung cấp chuyên nghiệp.", "Học sinh ở các trường trung cấp nghề.", "Học sinh cấp tiểu học và trung học cơ sở."], ans: 3, note: "Ở tiểu học và THCS thực hiện theo hình thức lồng ghép." },
+      { q: "Câu 37. Mục tiêu Giáo dục quốc phòng và an ninh là:", opts: ["Giáo dục cho công dân kiến thức về quốc phòng và an ninh.", "Bồi dưỡng ở người học các phẩm chất: trung thực, đoàn kết.", "Giúp công dân hiểu được chức năng của sĩ quan công an.", "Bồi dưỡng ở người học các kĩ năng: giao tiếp, làm việc nhóm."], ans: 0, note: "Giáo dục cho công dân kiến thức về quốc phòng và an ninh." },
+      { q: "Câu 38. “Sự ổn định, phát triển bền vững của chế độ xã hội chủ nghĩa và Nhà nước Cộng hoà xã hội chủ nghĩa Việt Nam, sự bất khả xâm phạm độc lập, chủ quyền, thống nhất, toàn vẹn lãnh thổ của Tổ quốc”. Là khái niệm về?", opts: ["Trật tự an toàn xã hội", "An ninh quốc gia", "Bảo đảm trật tự, an toàn xã hội", "Bảo vệ an ninh quốc gia"], ans: 1, note: "Khái niệm An ninh quốc gia." },
+      { q: "Câu 39. “Trạng thái xã hội có trật tự, kỷ cương trong đó mọi người được sống yên ổn trên cơ sở các quy phạm pháp luật và chuẩn mực đạo đức, pháp lý xác định”. Là khái niệm về?", opts: ["Trật tự an toàn xã hội", "Bảo vệ an ninh quốc gia", "An ninh quốc gia", "Bảo đảm trật tự, an toàn xã hội"], ans: 0, note: "Khái niệm Trật tự an toàn xã hội." },
+      { q: "Câu 40. “Phòng ngừa, phát hiện, đấu tranh, ngăn chặn làm thất bại các hoạt động xâm phạm an ninh quốc gia”. Là khái niệm về?", opts: ["An ninh quốc gia", "Trật tự an toàn xã hội", "Bảo vệ an ninh quốc gia", "Bảo đảm trật tự, an toàn xã hội"], ans: 2, note: "Khái niệm Bảo vệ an ninh quốc gia." },
+      { q: "Câu 41. “Phòng ngừa, phát hiện, ngăn chặn, đấu tranh chống tội phạm và các hành vi vi phạm pháp luật về trật tự, an toàn xã hội”. Là khái niệm về?", opts: ["Bảo đảm trật tự, an toàn xã hội", "An ninh quốc gia", "Bảo vệ an ninh quốc gia", "Trật tự an toàn xã hội"], ans: 0, note: "Khái niệm Bảo đảm trật tự, an toàn xã hội." },
+      { q: "Câu 42. “Tham gia các lực lượng bảo vệ an ninh quốc gia và bảo vệ trật tự, an toàn xã hội theo quy định của pháp luật”. Là nhiệm vụ chung của chủ thể nào?", opts: ["Của Đảng, Nhà nước", "Các lực lượng vũ trang", "Công dân", "Của học sinh"], ans: 2, note: "Nhiệm vụ chung của Công dân." },
+      { q: "Câu 43. Chủ thể nào dưới đây có trách nhiệm “đề ra đường lối chính sách và phương pháp đấu tranh đúng đắn và lãnh đạo chặt chẽ bộ máy Nhà nước các đoàn thể quần chúng”?", opts: ["Đảng Cộng sản Việt Nam", "Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam", "Các cá nhân", "Các tổ chức xã hội"], ans: 0, note: "Đảng Cộng sản Việt Nam lãnh đạo." },
+      { q: "Câu 44. Lực lượng nào giữ vai trò nòng cốt trong việc bảo vệ an ninh quốc gia, bảo đảm trật tự, an toàn xã hội; đấu tranh phòng, chống tội phạm và vi phạm pháp luật về ANQG, TTATXH?", opts: ["Các tổ chức xã hội", "Công an nhân dân", "Dân quân tự vệ", "Quân đội nhân dân"], ans: 1, note: "Lực lượng Công an nhân dân." },
+      { q: "Câu 45. Lực lượng nào giữ vai trò nòng cốt trong việc bảo vệ sự bất khả xâm phạm độc lập, chủ quyền, thống nhất toàn vẹn lãnh thổ của Tổ quốc?", opts: ["Quân đội nhân dân", "Dân quân tự vệ", "Các tổ chức xã hội", "Công an nhân dân"], ans: 0, note: "Lực lượng Quân đội nhân dân." },
+      { q: "Câu 46. Lực lượng nào giữ vai trò nòng cốt trong việc cùng toàn dân đánh giặc ở địa phương khi có chiến tranh?", opts: ["Quân đội nhân dân", "Dân quân tự vệ", "Công an nhân dân", "Các tổ chức xã hội"], ans: 1, note: "Lực lượng Dân quân tự vệ." },
+      { q: "Câu 47. Bảo vệ an ninh quốc gia và bảo đảm trật tự an toàn xã hội là nhiệm vụ của:", opts: ["Lực lượng Dân quân tự vệ", "Lực lượng công an nhân dân", "Toàn Đảng, toàn dân và toàn quân", "Lực lượng Quân đội nhân dân"], ans: 2, note: "Nhiệm vụ của toàn Đảng, toàn dân và toàn quân." },
+      { q: "Câu 48. “Phát huy vai trò, thực hiện trách nhiệm công dân với nhiệm vụ bảo vệ an ninh quốc gia và bảo đảm trật tự, an toàn xã hội để kế thừa xứng đáng với truyền thống ông cha để lại”. Là trách nhiệm chung của chủ thể nào?", opts: ["Các lực lượng vũ trang", "Của Đảng, Nhà nước", "Công dân", "Của học sinh"], ans: 2, note: "Trách nhiệm của Công dân." },
+      { q: "Câu 49. Bảo vệ an ninh quốc gia không bao gồm hoạt động nào dưới đây?", opts: ["Bảo vệ môi trường", "Bảo vệ an ninh chính trị", "Bảo vệ an ninh con người", "Bảo vệ an ninh kinh tế"], ans: 0, note: "Bảo vệ môi trường." },
+      { q: "Câu 50. Đảm bảo trật tự, an toàn xã hội không bao gồm hoạt động nào dưới đây?", opts: ["Giữ gìn trật tự công cộng, bảo đảm trật tự, an toàn giao thông.", "Bảo vệ an ninh tư tưởng - văn hoá, an ninh dân tộc, tôn giáo.", "Đấu tranh phòng, chống tội phạm về trật tự, an toàn xã hội.", "Phòng, chống thiên tai, dịch bệnh; bài trừ các tệ nạn xã hội."], ans: 1, note: "An ninh tư tưởng - văn hóa thuộc lĩnh vực bảo vệ an ninh quốc gia." },
+      { q: "Câu 51. “Môi trường trong đó thông tin được cung cấp, truyền đưa, thu thập, xử lý, lưu trữ và trao đổi thông qua mạng viễn thông và mạng máy tính”. Là khái niệm gì?", opts: ["Khái niệm về Không gian mạng", "Khái niệm về Bảo vệ an ninh mạng", "Khái niệm về Mạng", "Khái niệm về An ninh mạng"], ans: 0, note: "Khái niệm về Không gian mạng." },
+      { q: "Câu 52. “Sự bảo đảm hoạt động trên không gian mạng không gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội, quyền và lợi ích hợp pháp của cơ quan, tổ chức, cá nhân”. Là khái niệm gì?", opts: ["Khái niệm về Bảo vệ an ninh mạng", "Khái niệm về Mạng", "Khái niệm về Không gian mạng", "Khái niệm về An ninh mạng"], ans: 3, note: "Khái niệm về An ninh mạng (Luật An ninh mạng 2018)." },
+      { q: "Câu 53. Luật An ninh mạng năm 2018 bao gồm bao nhiêu Chương, bao nhiêu Điều?", opts: ["8 Chương, 43 điều", "8 Chương, 44 điều", "7 Chương, 44 điều", "7 Chương, 43 điều"], ans: 3, note: "7 Chương, 43 điều." },
+      { q: "Câu 54. Luật An toàn thông tin mạng được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam thông qua năm nào?", opts: ["Năm 2016", "Năm 2015", "Năm 2017", "Năm 2018"], ans: 1, note: "Thông qua năm 2015." },
+      { q: "Câu 55. Luật An ninh mạng được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam thông qua năm nào?", opts: ["Năm 2017", "Năm 2018", "Năm 2015", "Năm 2016"], ans: 1, note: "Thông qua năm 2018." },
+      { q: "Câu 56. Đâu không phải là nội dung của Luật An ninh mạng?", opts: ["Bảo vệ an ninh mạng đối với hệ thống thông tin quan trọng về an ninh quốc gia;", "Triển khai hoạt động bảo vệ an ninh mạng và quy định trách nhiệm của cơ quan, tổ chức, cá nhân", "Phòng ngừa, xử lý hành vi xâm phạm an ninh mạng", "Hướng dẫn chi tiết người dùng truy cập vào những trang mạng xã hội"], ans: 3, note: "Luật không hướng dẫn chi tiết cách truy cập mạng xã hội." },
+      { q: "Câu 57. Hành vi nào dưới đây bị nghiêm cấm trên không gian mạng?", opts: ["Tra cứu, tìm kiếm thông tin, tư liệu trên Internet", "Đăng tải các hình ảnh cá nhân lên mạng xã hội", "Tương tác với người thân qua mạng xã hội", "Xuyên tạc lịch sử, phủ nhận thành quả cách mạng"], ans: 3, note: "Xuyên tạc lịch sử, phủ nhận thành quả cách mạng bị nghiêm cấm." },
+      { q: "Câu 58. Hành vi nào dưới đây bị nghiêm cấm trên không gian mạng?", opts: ["Các hoạt động nhằm chống Nhà nước Cộng hoà xã hội chủ nghĩa Việt Nam", "Tra cứu, tìm kiếm thông tin, tư liệu trên Internet", "Đăng tải các hình ảnh cá nhân lên mạng xã hội", "Tương tác với người thân qua mạng xã hội"], ans: 0, note: "Hoạt động chống Nhà nước bị nghiêm cấm." },
+      { q: "Câu 59. Hành vi nào dưới đây bị nghiêm cấm trên không gian mạng?", opts: ["Tương tác với người thân qua mạng xã hội", "Đăng tải các hình ảnh cá nhân lên mạng xã hội", "Phát tán chương trình tin học gây hại", "Tra cứu, tìm kiếm thông tin, tư liệu trên Internet"], ans: 2, note: "Phát tán chương trình tin học gây hại bị nghiêm cấm." },
+      { q: "Câu 60. Hành vi nào dưới đây bị nghiêm cấm trên không gian mạng?", opts: ["Tra cứu, tìm kiếm thông tin, tư liệu trên Internet", "Đăng tải thông tin dâm ô, đồi trụy, tội ác; phá hoại thuần phong mỹ tục", "Tương tác với người thân qua mạng xã hội", "Đăng tải các hình ảnh cá nhân lên mạng xã hội"], ans: 1, note: "Thông tin dâm ô, đồi trụy, phá hoại thuần phong mỹ tục bị cấm." },
+      { q: "Câu 61. Hành vi nào dưới đây bị nghiêm cấm trên không gian mạng?", opts: ["Tương tác với người thân qua mạng xã hội", "Đăng tải các hình ảnh cá nhân lên mạng xã hội", "Chiếm đoạt tài sản, tổ chức đánh bạc, đánh bạc qua mạng Internet, trộm cắp cước viễn thông quốc tế", "Tra cứu, tìm kiếm thông tin, tư liệu trên Internet"], ans: 2, note: "Chiếm đoạt tài sản, tổ chức đánh bạc qua mạng bị nghiêm cấm." },
+      { q: "Câu 62. “Hiện tượng tự nhiên bất thường xảy ra có thể gây thiệt hại về người, tài sản, môi trường, điều kiện sống và các hoạt động kinh tế - xã hội” được gọi là:", opts: ["Thiên tai", "Dịch bệnh", "Địch họa", "Chiến tranh"], ans: 0, note: "Khái niệm Thiên tai." },
+      { q: "Câu 63. Hiện tượng tự nhiên nào dưới đây không phải là thiên tai?", opts: ["Bão", "Hạn hán", "Động đất", "Mưa phùn"], ans: 3, note: "Mưa phùn không phải thiên tai." },
+      { q: "Câu 64. “Thiết bị nổ có sức công phá lớn, dùng uy lực của thuốc nổ, chất cháy, chất độc hoá học, vi trùng, hạt nhân, mảnh của vỏ bom...” gọi là:", opts: ["Mìn", "Vũ khí hoá học", "Bom", "Đạn"], ans: 2, note: "Bom." },
+      { q: "Câu 65. “Một loại vũ khí bố trí trên bộ, dưới nước dùng uy lực của thuốc nổ, mảnh vỡ của vỏ mìn...” gọi là:", opts: ["Đạn", "Vũ khí sinh học", "Bom", "Mìn"], ans: 3, note: "Mìn." },
+      { q: "Câu 66. “Vật thể mang phần tử sát thương hoặc công dụng đặc biệt, nạp vào hoả khí hay đặt lên thiết bị phóng để bắn đến mục tiêu...” gọi là:", opts: ["Vũ khí công nghệ cao", "Đạn", "Bom", "Mìn"], ans: 1, note: "Đạn." },
+      { q: "Câu 67. “Một loại vũ khí huỷ diệt lớn, mà tác dụng sát thương trên cơ sở sử dụng độc tính của các chất độc quân sự...” gọi là:", opts: ["Bom", "Mìn", "Vũ khí hoá học", "Đạn"], ans: 2, note: "Vũ khí hoá học." },
+      { q: "Câu 68. “Một loại vũ khí huỷ diệt lớn, mà tác dụng sát thương dựa trên cơ sở sử dụng các loại vi sinh vật khác nhau...” gọi là:", opts: ["Mìn", "Bom", "Đạn", "Vũ khí sinh học"], ans: 3, note: "Vũ khí sinh học." },
+      { q: "Câu 69. “Vũ khí có độ chính xác cao, uy lực lớn, tầm hoạt động xa, hoạt động trong mọi điều kiện thời tiết” gọi là:", opts: ["Vũ khí công nghệ cao", "Đạn", "Bom", "Mìn"], ans: 0, note: "Vũ khí công nghệ cao." },
+      { q: "Câu 70. Tổ chức trinh sát, thông báo, báo động; ngụy trang, nghi binh; làm hầm trú ẩn; sơ tán, huy động toàn dân đánh trả máy bay; khắc phục hậu quả. Là biện pháp phòng tránh:", opts: ["Đạn", "Bom", "Mìn", "Vũ khí công nghệ cao"], ans: 1, note: "Biện pháp phòng tránh Bom." },
+      { q: "Câu 71. Không đến gần nơi bố trí; không đốt lửa; không cưa, đục, tháo gỡ; khi phát hiện nhanh chóng báo cho cơ quan chức năng. Là biện pháp phòng tránh:", opts: ["Bom", "Đạn", "Mìn", "Vũ khí công nghệ cao"], ans: 2, note: "Biện pháp phòng tránh Mìn." },
+      { q: "Câu 72. Triệt để lợi dụng địa hình, địa vật và hệ thống công sự, trận địa. Là biện pháp phòng tránh:", opts: ["Đạn", "Mìn", "Bom", "Vũ khí công nghệ cao"], ans: 3, note: "Biện pháp phòng tránh Vũ khí công nghệ cao." },
+      { q: "Câu 73. Thời kì đầu, nghệ thuật quân sự chủ yếu của Quân đội nhân dân Việt Nam là gì?", opts: ["Tác chiến hợp đồng quân binh chủng cấp sư đoàn", "Đánh địch quy mô cấp chiến dịch cấp trung đoàn", "Vận dụng lối đánh du kích quy mô cấp tiểu đội đến đại đội", "Đánh địch quy mô cấp sư đoàn"], ans: 2, note: "Lối đánh du kích quy mô cấp tiểu đội đến đại đội." },
+      { q: "Câu 74. Luật Giáo dục quốc phòng an ninh năm 2013 gồm có mấy chương và bao nhiêu điều?", opts: ["8 chương 37 điều.", "9 chương 23 điều.", "12 chương 37 điều.", "8 chương 47 điều."], ans: 3, note: "8 chương, 47 điều." },
+      { q: "Câu 75. Chất ma túy nào sau đây là ma túy bán tổng hợp?", opts: ["Ma túy đá", "Heroin", "Ketamin", "Methamphetamine"], ans: 1, note: "Heroin là ma túy bán tổng hợp (điều chế từ morphin)." },
+      { q: "Câu 76. Luật Phòng, chống ma túy năm 2021 được Quốc hội khóa 14 thông qua ngày tháng năm nào?", opts: ["29/3/2021", "30/3/2021", "31/3/2021", "30/4/2021"], ans: 1, note: "Ngày 30/3/2021." },
+      { q: "Câu 77. Nguyên nhân chủ quan dẫn đến học sinh nghiện ma túy là gì?", opts: ["Người nghiện ma túy muốn thể hiện bản thân", "Do gia đình không quan tâm", "Do sự phối hợp giữa gia đình và nhà trường chưa tốt", "Tất cả đáp án đều đúng"], ans: 0, note: "Muốn thể hiện bản thân là nguyên nhân chủ quan." },
+      { q: "Câu 78. Độ tuổi phải chịu trách nhiệm về mọi hành vi vi phạm luật về trật tự an toàn giao thông là?", opts: ["14 tuổi", "16 tuổi", "18 tuổi", "19 tuổi"], ans: 1, note: "Người từ đủ 16 tuổi trở lên." },
+      { q: "Câu 79. Khi Cảnh sát giao thông đứng giữa ngã tư, tay phải cầm gậy giơ thẳng đứng thể hiện hiệu lệnh gì?", opts: ["Người tham gia giao thông ở tất cả các hướng phải dừng lại.", "Người tham gia giao thông ở phía bên trái CSGT đi nhanh hơn.", "Người tham gia giao thông ở phía bên phải CSGT đi nhanh hơn.", "Người tham gia giao thông ở phía bên phải CSGT dừng lại."], ans: 0, note: "Tất cả các hướng phải dừng lại." },
+      { q: "Câu 80. Bảo vệ an ninh quốc gia là gì?", opts: ["Là phòng ngừa, phát hiện, ngăn chặn, đấu tranh làm thất bại hoạt động xâm phạm an ninh quốc gia", "Là phát hiện, ngăn chặn, đấu tranh làm thất bại hoạt động xâm phạm an ninh quốc gia", "Là phòng ngừa, phát hiện, làm thất bại hoạt động xâm phạm an ninh quốc gia", "Là đấu tranh làm thất bại hoạt động xâm phạm an ninh quốc gia và trật tự an toàn xã hội"], ans: 0, note: "Đủ 4 động từ: phòng ngừa, phát hiện, ngăn chặn, đấu tranh." },
+      { q: "Câu 81. Một trong những nhiệm vụ bảo vệ an ninh quốc gia là gì?", opts: ["Bảo vệ quốc phòng", "Bảo vệ đất nước", "Bảo vệ chế độ chính trị", "Bảo vệ tài sản cá nhân"], ans: 2, note: "Bảo vệ chế độ chính trị." },
+      { q: "Câu 82. Hành vi nào sau đây không thuộc nhóm hành vi xâm phạm an ninh quốc gia?", opts: ["Xâm phạm chế độ chính trị, kinh tế, văn hóa của quốc gia", "Xâm phạm đến quyền lợi của giai cấp trong một quốc gia", "Xâm phạm an ninh, quốc phòng, đối ngoại của quốc gia", "Xâm phạm độc lập chủ quyền, thống nhất và toàn vẹn lãnh thổ của Tổ quốc"], ans: 1, note: "Phương án B." },
+      { q: "Câu 83. “An ninh mạng” là gì?", opts: ["Là sự giám sát hoạt động trên không gian mạng không gây phương hại...", "Là sự kiểm tra hoạt động trên không gian mạng không gây phương hại...", "Là sự bảo đảm hoạt động trên không gian mạng không gây phương hại đến an ninh quốc gia, trật tự, an toàn xã hội, quyền và lợi ích hợp pháp của cơ quan, tổ chức, cá nhân", "Là sự phòng ngừa, phát hiện, ngăn chặn, xử lý hành vi xâm phạm an ninh mạng"], ans: 2, note: "Là sự bảo đảm hoạt động trên không gian mạng không gây phương hại..." },
+      { q: "Câu 84. Môi trường mà trong đó thông tin được cung cấp, truyền đưa, thu thập, xử lý, lưu trữ và trao đổi thông qua mạng viễn thông và mạng máy tính được gọi là?", opts: ["Mạng.", "An ninh mạng.", "Viễn thông.", "Truyền thông."], ans: 0, note: "Mạng (Không gian mạng)." },
+      { q: "Câu 85. Trong chiến tranh, địch thường dùng loại bom, đạn nào để phá hủy các thiết bị điện tử của ta?", opts: ["Thủy lôi từ trường.", "Bom mềm", "Bom điện từ", "Bom từ trường"], ans: 2, note: "Bom điện từ." },
+      { q: "Câu 86. Quân nhân trong Quân đội nhân dân Việt Nam cần thực hiện mấy lời thề danh dự?", opts: ["10 lời thề danh dự.", "11 lời thề danh dự.", "12 lời thề danh dự.", "9 lời thề danh dự."], ans: 0, note: "10 lời thề danh dự của quân nhân." },
+      { q: "Câu 87. Giai đoạn từ tháng 11/1945 đến tháng 5/1946, Quân đội ta mang tên gọi là gì?", opts: ["Việt Nam Giải phóng quân.", "Vệ quốc đoàn.", "Quân đội quốc gia Việt Nam.", "Quân đội nhân dân Việt Nam."], ans: 1, note: "Vệ quốc đoàn." },
+      { q: "Câu 88. Giai đoạn từ tháng 5/1946 đến năm 1950, Quân đội ta mang tên gọi là gì?", opts: ["Việt Nam Giải phóng quân.", "Vệ quốc đoàn.", "Quân đội quốc gia Việt Nam.", "Quân đội nhân dân Việt Nam."], ans: 2, note: "Quân đội quốc gia Việt Nam." },
+      { q: "Câu 89. Tên gọi 'Quân đội nhân dân Việt Nam' chính thức được sử dụng từ thời gian nào?", opts: ["Tháng 12/1944.", "Tháng 5/1946.", "Từ năm 1950 đến nay.", "Từ năm 1975 đến nay."], ans: 2, note: "Từ năm 1950 đến nay." },
+      { q: "Câu 90. Nghệ thuật quân sự chủ yếu của Quân đội ta trong thời kỳ đầu kháng chiến chống Pháp là gì?", opts: ["Tác chiến hiệp đồng binh chủng quy mô lớn.", "Vận dụng lối đánh du kích, quy mô tiểu đội, trung đội, đại đội.", "Đánh tập đoàn căn cứ điểm ngay từ đầu.", "Tác chiến không quân và hải quân hiện đại."], ans: 1, note: "Vận dụng lối đánh du kích quy mô tiểu đội, trung đội, đại đội." },
+      { q: "Câu 91. Chiến dịch lịch sử nào đã kết thúc thắng lợi cuộc kháng chiến chống thực dân Pháp năm 1954?", opts: ["Chiến dịch Việt Bắc.", "Chiến dịch Biên giới.", "Chiến dịch Điện Biên Phủ.", "Chiến dịch Hồ Chí Minh."], ans: 2, note: "Chiến dịch Điện Biên Phủ (1954)." },
+      { q: "Câu 92. Trong kháng chiến chống Mỹ (1954 – 1975), đỉnh cao thắng lợi lịch sử của Quân đội và Nhân dân ta là chiến dịch nào?", opts: ["Chiến dịch Tây Nguyên.", "Chiến dịch Huế - Đà Nẵng.", "Chiến dịch Hồ Chí Minh.", "Chiến dịch Đường 9 - Nam Lào."], ans: 2, note: "Chiến dịch Hồ Chí Minh (1975)." },
+      { q: "Câu 93. “Hiện tượng tự nhiên bất thường xảy ra có thể gây thiệt hại về người, tài sản, môi trường, điều kiện sống và các hoạt động kinh tế - xã hội” được gọi là:", opts: ["Thiên tai", "Dịch bệnh", "Địch họa", "Chiến tranh"], ans: 0, note: "Thiên tai (trùng Câu 62)." },
+      { q: "Câu 94. Hiện tượng tự nhiên nào dưới đây không phải là thiên tai?", opts: ["Bão", "Hạn hán", "Động đất", "Mưa phùn"], ans: 3, note: "Mưa phùn (trùng Câu 63)." },
+      { q: "Câu 95. “Thiết bị nổ có sức công phá lớn, dùng uy lực của thuốc nổ, chất cháy, chất độc hoá học, vi trùng, hạt nhân, mảnh của vỏ bom...” gọi là:", opts: ["Mìn", "Vũ khí hoá học", "Bom", "Đạn"], ans: 2, note: "Bom (trùng Câu 64)." },
+      { q: "Câu 96. “Một loại vũ khí bố trí trên bộ, dưới nước dùng uy lực của thuốc nổ, mảnh vỡ của vỏ mìn...” gọi là:", opts: ["Đạn", "Vũ khí sinh học", "Bom", "Mìn"], ans: 3, note: "Mìn (trùng Câu 65)." },
+      { q: "Câu 97. “Vật thể mang phần tử sát thương hoặc công dụng đặc biệt, nạp vào hoả khí hay đặt lên thiết bị phóng để bắn đến mục tiêu...” gọi là:", opts: ["Vũ khí công nghệ cao", "Đạn", "Bom", "Mìn"], ans: 1, note: "Đạn (trùng Câu 66)." },
+      { q: "Câu 98. “Một loại vũ khí huỷ diệt lớn, mà tác dụng sát thương trên cơ sở sử dụng độc tính của các chất độc quân sự...” gọi là:", opts: ["Bom", "Mìn", "Vũ khí hoá học", "Đạn"], ans: 2, note: "Vũ khí hoá học (trùng Câu 67)." },
+      { q: "Câu 99. “Một loại vũ khí huỷ diệt lớn, mà tác dụng sát thương dựa trên cơ sở sử dụng các loại vi sinh vật khác nhau...” gọi là:", opts: ["Mìn", "Bom", "Đạn", "Vũ khí sinh học"], ans: 3, note: "Vũ khí sinh học (trùng Câu 68)." },
+      { q: "Câu 100. “Vũ khí có độ chính xác cao, uy lực lớn, tầm hoạt động xa, hoạt động trong mọi điều kiện thời tiết” gọi là:", opts: ["Vũ khí công nghệ cao", "Đạn", "Bom", "Mìn"], ans: 0, note: "Vũ khí công nghệ cao (trùng Câu 69)." }
+    ];
+
+    const KEYS = ["A", "B", "C", "D"];
+    let score = 0;
+    let answeredCount = 0;
+    let currentFilter = "all";
+    let state = []; // null | { selected, isCorrect }
+
+    const quizContainer = document.getElementById("quiz-container");
+    const navGrid = document.getElementById("nav-grid");
+    const scoreDisplay = document.getElementById("score-display");
+    const doneDisplay = document.getElementById("done-display");
+    const progressBar = document.getElementById("progress-bar");
+    const countUnanswered = document.getElementById("count-unanswered");
+    const countWrong = document.getElementById("count-wrong");
+    const emptyState = document.getElementById("empty-state");
+    const summaryBox = document.getElementById("summary-box");
+    const summaryText = document.getElementById("summary-text");
+    const resetBtn = document.getElementById("reset-btn");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const jumpForm = document.getElementById("jump-form");
+    const jumpInput = document.getElementById("jump-input");
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+
+    /**
+     * Áp dụng bộ lọc (all / unanswered / wrong) cho danh sách câu hỏi
+     */
+    function applyFilter() {
+      let visibleCount = 0;
+      const cards = quizContainer.querySelectorAll(".q-card");
+      cards.forEach((card, idx) => {
+        const s = state[idx];
+        let show = true;
+        if (currentFilter === "unanswered") show = s === null;
+        if (currentFilter === "wrong") show = s !== null && !s.isCorrect;
+        card.classList.toggle("hidden", !show);
+        if (show) visibleCount += 1;
+      });
+      emptyState.classList.toggle("show", visibleCount === 0);
+    }
+
+    /**
+     * Cập nhật điểm số, số câu đã làm, thanh tiến độ và thống kê bộ lọc
+     */
+    function updateStatus() {
+      const wrongCount = state.filter((s) => s !== null && !s.isCorrect).length;
+      const unansweredCount = QUIZ_DATA.length - answeredCount;
+
+      scoreDisplay.textContent = `Điểm: ${score} / ${QUIZ_DATA.length}`;
+      doneDisplay.textContent = `Đã làm: ${answeredCount} / ${QUIZ_DATA.length}`;
+      countUnanswered.textContent = unansweredCount;
+      countWrong.textContent = wrongCount;
+      progressBar.style.width = `${Math.round((answeredCount / QUIZ_DATA.length) * 100)}%`;
+
+      if (answeredCount === QUIZ_DATA.length) {
+        summaryBox.classList.add("show");
+        let comment = "Hãy lọc mục Làm sai để ôn lại các câu chưa nhớ nhé.";
+        if (score === QUIZ_DATA.length) {
+          comment = "Xuất sắc! Bạn đúng tuyệt đối 100/100 câu.";
+        } else if (score >= 85) {
+          comment = "Rất tốt! Bạn đã nắm chắc gần như toàn bộ đề cương.";
+        } else if (score >= 65) {
+          comment = "Khá ổn! Xem lại phần giải thích của các câu sai để chắc điểm.";
+        }
+        summaryText.textContent = `Bạn đạt ${score} / ${QUIZ_DATA.length} điểm (${Math.round((score / QUIZ_DATA.length) * 100)}%). ${comment}`;
+      }
+
+      applyFilter();
+    }
+
+    /**
+     * Nhảy nhanh đến câu hỏi theo số thứ tự (1-100)
+     */
+    function jumpToQuestion(num) {
+      if (!num || num < 1 || num > QUIZ_DATA.length) return;
+      if (currentFilter !== "all") {
+        currentFilter = "all";
+        filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+        applyFilter();
+      }
+      const target = document.getElementById(`q-card-${num}`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.classList.add("highlight");
+        setTimeout(() => target.classList.remove("highlight"), 1400);
+      }
+    }
+
+    /**
+     * Render lại toàn bộ 100 câu hỏi và bảng điều hướng 1–100
+     */
+    function renderQuiz() {
+      score = 0;
+      answeredCount = 0;
+      state = new Array(QUIZ_DATA.length).fill(null);
+      summaryBox.classList.remove("show");
+      quizContainer.innerHTML = "";
+      navGrid.innerHTML = "";
+
+      QUIZ_DATA.forEach((item, qIndex) => {
+        const qNum = qIndex + 1;
+
+        // Nút navigator
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "nav-item";
+        navBtn.id = `nav-item-${qNum}`;
+        navBtn.textContent = qNum;
+        navBtn.addEventListener("click", () => jumpToQuestion(qNum));
+        navGrid.appendChild(navBtn);
+
+        // Card câu hỏi
+        const card = document.createElement("article");
+        card.className = "q-card";
+        card.id = `q-card-${qNum}`;
+
+        const title = document.createElement("h2");
+        title.className = "q-title";
+        title.textContent = item.q;
+
+        const optsGrid = document.createElement("div");
+        optsGrid.className = "opts-grid";
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+
+        item.opts.forEach((optText, optIndex) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.innerHTML = `<span class="opt-key">${KEYS[optIndex]}.</span><span>${optText}</span>`;
+
+          btn.addEventListener("click", () => {
+            if (state[qIndex] !== null) return;
+            const allBtns = optsGrid.querySelectorAll(".opt-btn");
+            allBtns.forEach((b) => { b.disabled = true; });
+
+            const isCorrect = optIndex === item.ans;
+            state[qIndex] = { selected: optIndex, isCorrect };
+            answeredCount += 1;
+
+            if (isCorrect) {
+              btn.classList.add("correct");
+              score += 1;
+              navBtn.classList.add("is-correct");
+              exp.className = "explanation show is-correct";
+              exp.textContent = `Chính xác! ${item.note}`;
+            } else {
+              btn.classList.add("wrong");
+              allBtns[item.ans].classList.add("correct");
+              navBtn.classList.add("is-wrong");
+              exp.className = "explanation show is-wrong";
+              exp.textContent = `Chưa đúng (Đáp án đúng: ${KEYS[item.ans]}). ${item.note}`;
+            }
+
+            updateStatus();
+          });
+
+          optsGrid.appendChild(btn);
+        });
+
+        card.appendChild(title);
+        card.appendChild(optsGrid);
+        card.appendChild(exp);
+        quizContainer.appendChild(card);
+      });
+
+      updateStatus();
+    }
+
+    // Sự kiện lọc
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        applyFilter();
+      });
+    });
+
+    // Sự kiện nhảy nhanh tới câu
+    jumpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const num = parseInt(jumpInput.value, 10);
+      if (num >= 1 && num <= QUIZ_DATA.length) {
+        jumpToQuestion(num);
+        jumpInput.value = "";
+      }
+    });
+
+    // Sự kiện làm lại
+    resetBtn.addEventListener("click", () => {
+      currentFilter = "all";
+      filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Nút cuộn lên đầu trang
+    window.addEventListener("scroll", () => {
+      scrollTopBtn.classList.toggle("show", window.scrollY > 360);
+    });
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("load", renderQuiz);
+  </script>
+</body>
+</html>
